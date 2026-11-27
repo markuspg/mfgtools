@@ -63,39 +63,72 @@ EXT int uuu_get_version();
 
 
 
+/**
+ * @brief Data structure for storing information that shall be sent as
+ * notification to all registered subscribers
+ */
 struct uuu_notify
 {
 	enum NOTIFY_TYPE
 	{
+		//! The total number of commands being executed (`total` is set to the
+		//! number of commands)
 		NOTIFY_CMD_TOTAL,
+		//! A command started execution (`str` is set to the command's name)
 		NOTIFY_CMD_START,	/* str is command name*/
+		//! Command execution ended (`status` is set to `0` on success, any
+		//! other value on failure)
 		NOTIFY_CMD_END,	    /* status show command finish status. 0 is success. Other failure.*/
+		//! Index of a command in a command list about to be executed (`index`
+		//! is set accordingly)
 		NOTIFY_CMD_INDEX,   /*Current running command index*/
 
+		//! Textual information from a command (`str` contains the information)
 		NOTIFY_CMD_INFO,	/* Status info string */
 
+		//! Unused
 		NOTIFY_PHASE_TOTAL,
+		//! Unused
 		NOTIFY_PHASE_INDEX, /*Current running phase*/
 
+		//! The entire size of a transfer (`total` is set to the total size)
 		NOTIFY_TRANS_SIZE,  /*Total size*/
+		//! The current offset/progress of the transfer (`index` or `total` are
+		//! set to the current progress)
 		NOTIFY_TRANS_POS,   /*Current finished transfer pos*/
 
+		//! A USB device is being waited for (`str` is set to a descriptive
+		//! message)
 		NOTIFY_WAIT_FOR,
+		//! A USB device has been attached (`str` contains the device's path)
 		NOFITY_DEV_ATTACH,
 
+		//! Decompression of a file started (`str` is set to the compressed
+		//! file's name)
 		NOTIFY_DECOMPRESS_START,
+		//! Size of the file being decompressed (`total` is set to the size)
 		NOTIFY_DECOMPRESS_SIZE,
+		//! The position in the file being decompressed (`index` is set to the
+		//! position)
 		NOTIFY_DECOMPRESS_POS, 
 
+		//! A HTTP download started (`str` is set to the host)
 		NOTIFY_DOWNLOAD_START,
+		//! A HTTP download ended (`str` is set to the host)
 		NOTIFY_DOWNLOAD_END,
+		//! A thread for the execution of USB commands exited (nothing is set)
 		NOTIFY_THREAD_EXIT,
 
+		//! The _Done_ command runs (`nothing` is set)
 		NOTIFY_DONE,
 	};
 
+	//! The type of the notification
 	NOTIFY_TYPE type;
+	//! The id of the thread sending the notification
 	uint64_t id;
+	//! Timestamp of the notification submission time (mostly concides with its
+	//! creation time)
 	uint64_t timestamp;
 	union
 	{
@@ -106,6 +139,11 @@ struct uuu_notify
 	};
 };
 
+/**
+ * @brief Method which is to be called upon notifications
+ * @param[in] notifctn The notification which got send
+ * @param[in] data Optional additional data
+ */
 typedef int (*uuu_notify_fun)(struct uuu_notify, void *data);
 
 int uuu_register_notify_callback(uuu_notify_fun f, void *data);
